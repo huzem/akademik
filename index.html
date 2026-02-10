@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hitit Üniversitesi UZEM - Akademik Performans</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hitit-bordo: #9A1A2F;
+            --hitit-altin: #AC9058;
+            --gri-zemin: #f8f9fa;
+            --yazi-koyu: #2d3436;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--gri-zemin);
+            margin: 0;
+            padding: 0;
+            color: var(--yazi-koyu);
+        }
+
+        /* Üst Header */
+        header {
+            background-color: var(--hitit-bordo);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 5px solid var(--hitit-altin);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-size: 1.8rem; }
+        header p { margin: 5px 0 0; opacity: 0.9; font-weight: 300; }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+        }
+
+        /* Kart Tasarımı */
+        .profile-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+            border-top: 4px solid var(--hitit-altin);
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            padding: 20px;
+            background: linear-gradient(to right, #fff, #fdfbf7);
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hoca-ismi {
+            font-size: 1.4rem;
+            color: var(--hitit-bordo);
+            font-weight: 700;
+        }
+
+        .unvan {
+            font-size: 0.9rem;
+            color: #666;
+            background: #eee;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 20px;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            margin: 0;
+            color: var(--hitit-bordo);
+        }
+
+        .stat-item span {
+            font-size: 0.9rem;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            padding: 20px;
+            height: 250px;
+        }
+
+        .publication-list {
+            padding: 20px;
+            background: #fafafa;
+            border-top: 1px solid #eee;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .pub-item {
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .pub-title { font-weight: bold; color: #333; }
+        .pub-meta { color: #666; font-size: 0.8rem; margin-top: 3px; }
+
+        /* Scrollbar düzeni */
+        .publication-list::-webkit-scrollbar { width: 6px; }
+        .publication-list::-webkit-scrollbar-thumb { background-color: var(--hitit-altin); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>HİTİT ÜNİVERSİTESİ</h1>
+    <p>UZEM Akademik Performans Göstergesi</p>
+</header>
+
+<div class="container" id="cards-container">
+    </div>
+
+<script>
+    // Gönderdiğin verileri yapılandırılmış JSON haline getirdim.
+    // Gerçek projede veritabanından bu formatta veri gelmeli.
+    const academicData = [
+        {
+            name: "Mehmet Kemal Aydın",
+            title: "Doç. Dr. / Eğitim Bilimleri",
+            stats: {
+                totalCitations: 968, // Gönderdiğin veriden tahmini toplam
+                hIndex: 14, // Tahmini
+                i10Index: 18 // Tahmini
+            },
+            yearlyCitations: [45, 60, 80, 131, 200, 309], // Grafik için örnek veri (Veriden türetildi)
+            years: ["2018", "2019", "2020", "2021", "2022", "2023+"],
+            topPaper: "Examining High School Teachers' Attitudes towards ICT Use in Education (309 Atıf)",
+            recentWorks: [
+                "Teachers' digital competences: a scale construction (2024)",
+                "Nomophobia and smartphone addiction amidst COVID-19 (2023)",
+                "Evaluating ICT integration in Turkish K-12 schools (2016)"
+            ]
+        },
+        {
+            name: "Metin Kuş",
+            title: "Doç. Dr. / Eğitim Bilimleri",
+            stats: {
+                totalCitations: 235, // Gönderdiğin veriden tahmini toplam
+                hIndex: 8,
+                i10Index: 6
+            },
+            yearlyCitations: [10, 15, 25, 49, 44, 50], // Grafik için örnek veri
+            years: ["2020", "2021", "2022", "2023", "2024", "2025"],
+            topPaper: "Nomophobia and smartphone addiction amidst COVID-19 (49 Atıf)",
+            recentWorks: [
+                "A meta-analysis of the impact of technology related factors (2025)",
+                "Uncovering the perspectives of educators regarding STEM (2025)",
+                "Effectiveness of the Flipped Classroom Model (2025)"
+            ]
+        }
+    ];
+
+    const container = document.getElementById('cards-container');
+
+    academicData.forEach((hoca, index) => {
+        // HTML Kart Yapısını Oluştur
+        const cardHTML = `
+            <div class="profile-card">
+                <div class="card-header">
+                    <div class="hoca-ismi">${hoca.name}</div>
+                    <div class="unvan">${hoca.title}</div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <h3>${hoca.stats.hIndex}</h3>
+                        <span>H-İndeks</span>
+                    </div>
+                    <div class="stat-item">
+                        <h3>${hoca.stats.totalCitations}</h3>
+                        <span>Toplam Atıf</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="chart-${index}"></canvas>
+                </div>
+
+                <div class="publication-list">
+                    <div style="font-size:0.8rem; color:#999; margin-bottom:10px;">ÖNE ÇIKAN VE GÜNCEL ÇALIŞMALAR</div>
+                    <div class="pub-item">
+                        <div class="pub-title">🏆 En Çok Atıf Alan:</div>
+                        <div class="pub-meta">${hoca.topPaper}</div>
+                    </div>
+                    ${hoca.recentWorks.map(work => `
+                        <div class="pub-item">
+                            <div class="pub-title">${work}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML += cardHTML;
+    });
+
+    // Grafikleri Çiz (Chart.js)
+    academicData.forEach((hoca, index) => {
+        const ctx = document.getElementById(`chart-${index}`).getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: hoca.years,
+                datasets: [{
+                    label: 'Yıllık Atıf / Etki',
+                    data: hoca.yearlyCitations,
+                    borderColor: '#9A1A2F', // Hitit Bordosu
+                    backgroundColor: 'rgba(172, 144, 88, 0.1)', // Hitit Altını (Saydam)
+                    pointBackgroundColor: '#AC9058',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4 // Çizgiyi yumuşatır
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        grid: { color: '#f0f0f0' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
